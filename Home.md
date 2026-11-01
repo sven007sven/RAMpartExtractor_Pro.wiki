@@ -12,45 +12,48 @@ Klassische Archivierungsprogramme belasten deine SSD und gefährden dein System.
 
 Das bedeutet:
 1. **Malware berührt deine SSD:** Schadcode ist physisch auf der Festplatte vorhanden, noch bevor ein Antiviren-Scanner die Datei blockieren kann.
-2. **SSD-Verschleiß:** Das ständige Schreiben und Löschen von potenziell infizierten oder temporären Dateien verringert die Lebensdauer (Schreibzyklen) moderner Solid-State-Drives.
+2. **SSD-Verschleiß:** Das ständige Schreiben und Löschen von potenziell infizierten oder temporären Dateien verringert die Lebensdauer (Schreibzyklen/TBW) moderner Solid-State-Drives.
 
 ### 🛡️ Das RAMpart-Prinzip: Erst isolieren, dann berühren!
 
-Der RAMpartExtractor Pro fängt das Archiv direkt im **Arbeitsspeicher (RAM)** ab. Über einen virtuellen In-Memory-Stream (`io.BytesIO`) wird die Dateistruktur im flüchtigen Speicher gescannt und analysiert. **Die Festplatte bleibt absolut unberührt**, bis alle Sicherheits-Schilde (YARA-Signaturen, Whitelists, ZIP-Bomben-Defuser) ein fehlerfreies, grünes Signal geben.
+Der RAMpartExtractor Pro fängt das Archiv direkt im **Arbeitsspeicher (RAM)** ab. Über einen virtuellen In-Memory-Stream (`io.BytesIO`) wird die Dateistruktur im flüchtigen Speicher gescannt und analysiert. **Die Festplatte bleibt absolut unberührt**, bis alle Sicherheits-Schilde ein fehlerfreies, grünes Signal geben.
 
 ---
 
 ## 📸 Das Interface (GUI) im Überblick
 
-Das Tool verfügt über eine moderne, hardware-nahe Dark-Mode-Oberfläche, die im Gaming- und Power-User-Setup eine hervorragende Figur macht.
+Ab Version 2.2 verfügt das Tool über ein modernes, hocheffizientes **Zwei-Spalten-Layout (Side-by-Side)** im Cyberpunk-Dark-Mode.
 
-### Hauptfenster & Manuelle Extraktion
-Hier kannst du jedes beliebige ZIP-, RAR- oder 7z-Archiv manuell auswählen, einen Zielordner definieren und den sicheren In-Memory-Prozess per Knopf starten. Im Echtzeit-Protokoll siehst du genau, welche Sicherheits-Schilde gerade aktiv sind.
+### Hauptfenster & Die Steuerzentrale (v2.2)
+Links befindet sich das vertikal scrollende Echtzeit-Protokoll, während du auf der rechten Seite die **Steuerzentrale** zur Anpassung im laufenden Betrieb findest:
 
-> 📍 **<img width="702" height="582" alt="grafik" src="https://github.com/user-attachments/assets/b56327b0-6791-49ec-888b-deb21614d687" />**
-> *Beispiel: [Screenshot der Haupt-Oberfläche nach dem Start]*
+*   **Dynamische RAM-Limitierung:** Wähle das Speicherlimit (`8 GB` bis `128 GB`) passend zu deinem System über ein Dropdown-Menü. Überschreitet ein Archiv dieses Limit, riegelt das Tool zum Schutz deines PCs sofort ab.
+*   **Schutzschilde On/Off:** Schalte den *YARA-Scanner*, das *Downloads-Auto-Schild* oder den *ZIP-Bomben-Defuser* bequem per Klick live um.
+
+> 📍 **<img width="1002" height="672" alt="grafik" src="https://github.com/user-attachments/assets/f81c3a3d-916c-4269-aa93-55b2c4875ff8" />**
+> *Beispiel: Die Steuerzentrale ermöglicht die vollständige Kontrolle über alle aktiven Sicherheits-Module.*
 
 ---
 
-## 🛑 Schilde im Einsatz: Bedrohungsabwehr
+## 🛑 Schilde im Einsatz: Bedrohungsabwehr & Heuristik
 
-Wenn das Tool im RAM eine Bedrohung (z. B. eine verbotene Dateiendung, eine ZIP-Bombe oder ein YARA-Schadcodemuster) erkennt, wird das Schreiben auf die Festplatte blockiert und Windows schlägt nativen Systemalarm.
+Wenn das Tool im RAM eine Bedrohung erkennt, wird das Schreiben auf die Festplatte blockiert und Windows schlägt nativen Systemalarm.
 
-### Windows System-Push-Benachrichtigung bei Alarm:
-Das Tool nutzt das Windows-Info-Center, um dich in Echtzeit über abgefangene Downloads oder blockierte Bedrohungen zu informieren.
+### Erweiterter Schutz ab v2.2:
+1. **Integrierte Malware-Heuristik:** Das Tool scannt Dateien im RAM aktiv nach gefährlichen Befehlsketten (wie versteckten `cmd.exe`-Aufrufe) und blockiert sie, noch bevor sie die SSD berühren.
+2. **Intelligenter Ordner-Schutz:** Ist ein Zielordner bereits belegt, erstellt das Tool automatisch fortlaufende Unterordner (z.B. `(1)`, `(2)`), damit niemals alte Dateien unabsichtlich überschrieben werden.
 
-> 📍 <img width="699" height="746" alt="grafik" src="https://github.com/user-attachments/assets/f3efe8e2-155c-4fe6-8a57-bd209de37bd6" />
-> *Beispiel: [Screenshot der Windows-Benachrichtigung am Bildschirmrand]*
+> 📍 <img width="1002" height="672" alt="grafik" src="https://github.com/user-attachments/assets/a5fe6c70-9d77-4e3a-aca5-47eccc45aa2a" />
+> *Beispiel: Die Heuristik schlägt im RAM an und verhindert jeglichen Festplattenkontakt des Schadcodes.*
 
 ---
 
 ## ⚙️ So nutzt du den Auto-Download-Wächter
 
-Der integrierte **Download-Watcher** läuft hocheffizient als Hintergrund-Thread. 
+Das **Downloads-Auto-Schild** wurde für v2.2 komplett neu programmiert und arbeitet nun vollkommen unabhängig von externen Modulen.
 
-1. Lade eine Archivdatei im Browser herunter.
-2. RAMpartExtractor Pro erkennt die Datei im `Downloads`-Ordner in Millisekunden.
-3. Die GUI öffnet sich, lädt die Datei automatisch in den Quarantäne-RAM und bereitet den sicheren Pfad vor.
+1. **Nativ und Ressourcenschonend:** Der Watcher klinkt sich über die Windows-API (`ReadDirectoryChangesW`) direkt in den Kernel ein und verbraucht im Standby **0% CPU-Last**.
+2. **Automatischer Ablauf:** Lade ein Archiv im Browser herunter. RAMpartExtractor Pro erkennt die Datei im `Downloads`-Ordner in Millisekunden, lädt sie in den Quarantäne-RAM und bereitet den sicheren Pfad vor.
 
 ---
 
